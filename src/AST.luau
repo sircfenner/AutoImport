@@ -294,13 +294,14 @@ local function parse(source: string): {
 				table.insert(strings, readLongString(start, sep))
 			elseif sep < -1 then
 				local finish = position()
-				table.insert(strings, { -- e.g. a lone [==
+				local record: Types.String = { -- e.g. a lone [==
 					kind = "long",
 					range = makeRange(start, {
 						line = finish.line,
 						character = finish.character - 1,
 					}),
-				})
+				}
+				table.insert(strings, record)
 				consume()
 			else
 				consume()

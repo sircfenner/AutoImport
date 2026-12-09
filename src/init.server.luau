@@ -51,7 +51,7 @@ local function getSafeInstanceName(name: string): string?
 	for i = 1, #name do
 		local b = string.byte(name, i)
 		if b < 32 or b > 126 then
-			out[i] = commonEscapes[b] or `\\{b}`
+			out[i] = commonEscapes[b] or string.format("\\%03d", b)
 		else
 			out[i] = string.char(b)
 		end
@@ -226,7 +226,6 @@ end
 
 local function computeServiceNewTextTemplate(
 	source: string,
-	position: Types.Position,
 	serviceGets: FileServiceGets,
 	comments: { Types.Comment }
 ): string
@@ -266,7 +265,6 @@ end
 
 local function computeRequireNewTextTemplate(
 	source: string,
-	position: Types.Position,
 	serviceGets: FileServiceGets,
 	requires: FileRequires,
 	comments: { Types.Comment }
@@ -365,15 +363,10 @@ local callback: Types.AutocompleteCallback = function(request, response)
 
 	local items = table.clone(response.items)
 	local sourceNoTrigger = string.sub(source, 1, priorPos)
-	local positionNoTrigger = {
-		line = position.line,
-		character = position.character - #trigger - 1,
-	}
 
 	-- services
 	local serviceGets = getServiceGets(source)
-	local serviceNewTextTemplate =
-		computeServiceNewTextTemplate(sourceNoTrigger, positionNoTrigger, serviceGets, lexemes.comments)
+	local serviceNewTextTemplate = computeServiceNewTextTemplate(sourceNoTrigger, serviceGets, lexemes.comments)
 	for _, serviceName in serviceNames do
 		if serviceGets[serviceName] then
 			continue
@@ -407,7 +400,7 @@ local callback: Types.AutocompleteCallback = function(request, response)
 	local modules = watcher.getAccessible(origin.script)
 	local requires = getRequires(source)
 	local requireNewTextTemplate =
-		computeRequireNewTextTemplate(sourceNoTrigger, positionNoTrigger, serviceGets, requires, lexemes.comments)
+		computeRequireNewTextTemplate(sourceNoTrigger, serviceGets, requires, lexemes.comments)
 
 	local modulesByName = {}
 	for _, module in modules do
@@ -437,7 +430,7 @@ local callback: Types.AutocompleteCallback = function(request, response)
 			continue
 		end
 
-		local item = {
+		local item: Types.AutocompleteResponseItem = {
 			label = moduleLabels[module],
 			kind = Enum.CompletionItemKind.Snippet,
 		}

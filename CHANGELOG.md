@@ -1,3 +1,8 @@
+## Unreleased
+
+-   Migrated to new Luau solver
+-   Fix edge case with require paths that contain control characters
+
 ## 0.3.0
 
 -   Autocompletes now use `const` instead of `local`
