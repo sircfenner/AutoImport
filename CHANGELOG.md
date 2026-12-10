@@ -2,6 +2,7 @@
 
 -   Migrated to new Luau solver
 -   Fix edge case with require paths that contain control characters
+-   Minor performance improvements
 
 ## 0.3.0
 

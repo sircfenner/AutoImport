@@ -329,13 +329,13 @@ local callback: Types.AutocompleteCallback = function(request, response)
 	end
 
 	local position = request.position
-	local source = origin.document:GetText(1, 1, position.line, position.character)
-
-	local trigger = string.match(source, `{PAT_IDENT}$`)
+	local sourceTriggerLine = origin.document:GetText(position.line, 1, position.line, position.character)
+	local trigger = string.match(sourceTriggerLine, `{PAT_IDENT}$`)
 	if not trigger then
 		return response
 	end
 
+	local source = origin.document:GetText(1, 1, position.line, position.character)
 	local priorPos = -#trigger - 1
 	local priorChar = string.sub(source, priorPos, priorPos)
 	if priorChar == "." or priorChar == ":" then
