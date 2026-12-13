@@ -1,5 +1,8 @@
 ## Unreleased
 
+-   Custom aliases via .config ModuleScripts are now supported (see [DevForum post](https://devforum.roblox.com/t/require-by-string-aliases-now-available/5022154))
+    - For parsing speed and avoiding loadstring/asking for extra plugin permissions, .config modules should define one alias per line and not do anything dynamic with keys or values
+    - Aliased paths will only be suggested if a direct sibling or child path is not available, falling back to @game if there is no relevant alias
 -   Migrated to new Luau solver
 -   Fix edge case with require paths that contain control characters
 -   Minor performance improvements
