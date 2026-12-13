@@ -1,1 +1,1 @@
-rojo build default.project.json --output plugin.rbxm
+rojo build default.project.json --plugin auto-import.rbxm
