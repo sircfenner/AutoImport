@@ -6,6 +6,7 @@ local AST = require("@self/AST")
 local Types = require("@self/Types")
 
 local ModulesWatcher = require("@self/ModulesWatcher")
+local Aliases = require("@self/Aliases")
 
 local CALLBACK_ID = "sircfenner-auto-import-2"
 local TEMPLATE_STR = string.gsub(HttpService:GenerateGUID(false), "%-", "")
@@ -72,7 +73,7 @@ local function getSafeIdentifier(name: string)
 	return name
 end
 
-local function getRequirePath(origin: Instance, target: ModuleScript): (string, boolean)
+local function getRequirePath(origin: Instance, target: ModuleScript, aliasTargets: Aliases.Targets): (string, boolean)
 	local chunks = {}
 	local terminate: Instance
 	if target:IsDescendantOf(origin) then -- descendant
@@ -82,12 +83,22 @@ local function getRequirePath(origin: Instance, target: ModuleScript): (string, 
 		table.insert(chunks, ".")
 		terminate = assert(origin.Parent)
 	else
-		table.insert(chunks, "@game") -- absolute
-		terminate = game
+		local aliased: Instance? = target
+		while aliased and not aliasTargets[aliased] do
+			aliased = aliased.Parent
+		end
+		if aliased then
+			table.insert(chunks, `@{aliasTargets[aliased]}`) -- alias
+			terminate = aliased
+		else
+			table.insert(chunks, "@game") -- absolute
+			terminate = game
+		end
 	end
+
 	local current: Instance = target
 	local valid = true
-	repeat
+	while current ~= terminate do
 		local name = getSafeInstanceName(current.Name)
 		if not name then
 			valid = false
@@ -96,7 +107,8 @@ local function getRequirePath(origin: Instance, target: ModuleScript): (string, 
 			table.insert(chunks, 2, name)
 		end
 		current = assert(current.Parent)
-	until current == terminate
+	end
+
 	return table.concat(chunks, "/"), valid
 end
 
@@ -397,6 +409,7 @@ local callback: Types.AutocompleteCallback = function(request, response)
 	end
 
 	-- requires
+	local aliasTargets = Aliases.get(origin.script)
 	local modules = watcher.getAccessible(origin.script)
 	local requires = getRequires(source)
 	local requireNewTextTemplate =
@@ -435,7 +448,7 @@ local callback: Types.AutocompleteCallback = function(request, response)
 			kind = Enum.CompletionItemKind.Snippet,
 		}
 
-		local requirePath, isValidPath = getRequirePath(origin.script, module)
+		local requirePath, isValidPath = getRequirePath(origin.script, module, aliasTargets)
 		if not isValidPath then
 			item.tags = { Enum.CompletionItemTag.Deprecated }
 			item.documentation = { value = `Invalid module name or path: <code>{requirePath}</code>` }

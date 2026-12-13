@@ -66,6 +66,9 @@ local function canAccess(origin: LuaSourceContainer, target: ModuleScript)
 end
 
 local function isImportable(module: ModuleScript)
+	if module.Name == ".config" then
+		return false
+	end
 	local parent = module.Parent
 	while parent and parent ~= game do
 		if parent:IsA("Folder") and table.find(excludedRootNames, parent.Name) then

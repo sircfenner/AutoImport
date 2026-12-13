@@ -10,6 +10,7 @@ https://github.com/user-attachments/assets/4fc16a8a-a3ed-4418-bec8-665638bc5f1c
 
 ### Useful features
 
+-   Supports require aliases (see [DevForum post](https://devforum.roblox.com/t/require-by-string-aliases-now-available/5022154))
 -   Automatically uses relative require paths when an imported module is a sibling or descendant
 -   GetService completion options are automatically kept up-to-date using ReflectionService
 -   Network boundaries and common practices for locating server/client-specific code are respected;
@@ -34,7 +35,8 @@ To build this plugin yourself:
 
 1. Clone the repo
 2. Install [rokit](https://github.com/rojo-rbx/rokit), then run `rokit install` in the repo
-3. Run `scripts/build.sh`
+3. Run `scripts/build.sh`, which adds it as a local plugin
+4. Reload Studio if it was open
 
 To test local changes to the plugin, run `scripts/dev.sh` with the `Reload plugins on
 file changed` setting enabled in Studio. This will hot-reload the plugin as you make edits.
