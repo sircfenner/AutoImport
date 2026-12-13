@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 -   Custom aliases via .config ModuleScripts are now supported (see [DevForum post](https://devforum.roblox.com/t/require-by-string-aliases-now-available/5022154))
     - For parsing speed and avoiding loadstring/asking for extra plugin permissions, .config modules should define one alias per line and not do anything dynamic with keys or values
